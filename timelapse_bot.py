@@ -705,6 +705,7 @@ def _start_message_text() -> str:
     return (
         "👋 <b>Timelapse Bot</b>\n\n"
         "I record YouTube live streams and make timelapse videos. Use the buttons below or /help for full guide.\n\n"
+        "🔓 Open source: <a href=\"https://github.com/baktash81/Timelapse-Bot\">GitHub</a>\n"
         "Created by @baktashbak · Free Iran - Javid Shah!"
     )
 
@@ -731,6 +732,7 @@ def get_help_text() -> str:
         "<b>Tips</b>\n"
         "• Use /video anytime to get a partial video while a capture is still running.\n"
         "• If a capture fails with \"Could not resolve stream URL\", refresh your cookies and ensure the stream is live.\n\n"
+        "🔓 Open source: <a href=\"https://github.com/baktash81/Timelapse-Bot\">GitHub</a>\n"
         "Created by @baktashbak · Free Iran - Javid Shah!"
     )
 
@@ -746,7 +748,10 @@ def _main_menu_keyboard() -> InlineKeyboardMarkup:
             InlineKeyboardButton("🎥 Video", callback_data="menu_video"),
             InlineKeyboardButton("🔐 YouTube login", callback_data="do_yt_login"),
         ],
-        [InlineKeyboardButton("ℹ️ Help", callback_data="menu_help")],
+        [
+            InlineKeyboardButton("ℹ️ Help", callback_data="menu_help"),
+            InlineKeyboardButton("🔓 GitHub", url="https://github.com/baktash81/Timelapse-Bot"),
+        ],
     ])
 
 
