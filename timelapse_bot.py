@@ -131,17 +131,17 @@ _ensure_node_on_path()
 ) = range(8)
 
 # ─── Timelapse styles ─────────────────────────────────────
+# "interval" = seconds between each captured frame; "fps" = output video playback FPS
 STYLES = {
-    "2fps":  {"fps": 2,  "interval": 30, "label": "2 FPS",   "desc": "30s interval · 2 FPS"},
-    "3fps":  {"fps": 3,  "interval": 30, "label": "3 FPS",   "desc": "30s interval · 3 FPS"},
-    "5fps":  {"fps": 5,  "interval": 30, "label": "⭐ 5 FPS (recommended)", "desc": "30s interval · 5 FPS — recommended"},
-    "10fps": {"fps": 10, "interval": 30, "label": "10 FPS", "desc": "30s interval · 10 FPS — recommended for short videos"},
+    "every5s":  {"fps": 10, "interval": 5,  "label": "Every 5s",   "desc": "1 frame every 5 sec"},
+    "every10s": {"fps": 10, "interval": 10, "label": "Every 10s (recommended)", "desc": "1 frame every 10 sec"},
+    "every15s": {"fps": 10, "interval": 15, "label": "Every 15s",  "desc": "1 frame every 15 sec"},
 }
 
 
 def get_style(style_key: str) -> dict:
-    """Return style config; fallback to 5fps for old captures with removed style keys."""
-    return STYLES.get(style_key) or STYLES["5fps"]
+    """Return style config; fallback to every10s for old captures with removed style keys."""
+    return STYLES.get(style_key) or STYLES["every10s"]
 
 
 # ─── Timezone map ─────────────────────────────────────────
@@ -608,6 +608,8 @@ def _run_capture_impl(cap_id: str, app: Application):
     interval         = style["interval"]
     refresh_every    = 30
     os.makedirs(cap["cache_dir"], exist_ok=True)
+    capture_loop_start = time.monotonic()
+    cookie_warn_sent   = False
 
     # ── Capture loop ──
     while True:
@@ -644,6 +646,15 @@ def _run_capture_impl(cap_id: str, app: Application):
                 if new_url:
                     stream_url = new_url
                 failed_consec = 0
+
+        # If no frames captured after at least one interval, notify about possible cookie/stream problem
+        if frame_count == 0 and not cookie_warn_sent and (time.monotonic() - capture_loop_start) >= interval:
+            cookie_warn_sent = True
+            cookie_msg = (
+                f"⚠️ <b>{cap['label']}</b>: No frames captured yet — there may be a problem with your cookie or the stream.\n\n"
+                "Try refreshing cookies: use /youtube_login and paste new cookies (or use the one-time link)."
+            )
+            run_on_main_loop(app.bot.send_message(chat_id=chat_id, text=cookie_msg, parse_mode=ParseMode.HTML), wait=False)
 
         elapsed    = time.monotonic() - loop_start
         sleep_time = max(0, interval - elapsed)
@@ -726,9 +737,8 @@ def get_help_text() -> str:
         "• <b>❌ Cancel</b> (/cancel) — Stop a scheduled or running capture.\n"
         "• <b>🔐 YouTube login</b> (/youtube_login) — Add or refresh your cookies (extension or paste).\n"
         "• <b>ℹ️ Help</b> (/help) — Show this message.\n\n"
-        "<b>FPS (Step 6)</b>\n"
-        "• 2, 3, 5, 10 FPS — Higher FPS = shorter video for the same number of frames.\n"
-        "• 5 FPS is recommended for most timelapses; 10 FPS for short clips.\n\n"
+        "<b>Style (Step 6)</b>\n"
+        "• Every <b>5</b>, <b>10</b>, or <b>15</b> seconds between frames. <b>10 seconds is recommended.</b>\n\n"
         "<b>Tips</b>\n"
         "• Use /video anytime to get a partial video while a capture is still running.\n"
         "• If a capture fails with \"Could not resolve stream URL\", refresh your cookies and ensure the stream is live.\n\n"
@@ -924,9 +934,8 @@ async def _set_end_and_ask_style(uid: int, end_text: str, chat_id: int, bot, edi
     )
     msg = (
         f"✅ End: <b>{end_text}</b>\n\n"
-        f"🎬 <b>Step 6/6</b> — FPS (frames per second):\n"
-        f"• 10 FPS is recommended for short videos.\n"
-        f"• 5 FPS is recommended for most timelapses."
+        f"🎬 <b>Step 6/6</b> — Style:\n"
+        f"• Every <b>5</b>, <b>10</b>, or <b>15</b> seconds. <b>10 seconds is recommended.</b>"
     )
     if edit_message:
         await edit_message.edit_text(msg, parse_mode=ParseMode.HTML, reply_markup=kb)

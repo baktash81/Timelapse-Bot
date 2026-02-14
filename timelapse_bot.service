@@ -19,6 +19,8 @@ WorkingDirectory=/root/javidshah
 ExecStart=/usr/bin/python3 /root/javidshah/timelapse_bot.py
 Restart=on-failure
 RestartSec=30
+# Load BOT_TOKEN and optional vars from .env (create from .env.example, do not commit .env)
+EnvironmentFile=/root/javidshah/.env
 # So yt-dlp can find node for YouTube (adjust if node is elsewhere)
 Environment=PATH=/usr/local/bin:/usr/bin:/bin:/root/.nvm/versions/node/v20.20.0/bin
 # Optional: server-wide YouTube cookies
