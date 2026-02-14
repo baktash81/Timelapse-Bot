@@ -1,5 +1,7 @@
 # Timelapse Telegram Bot
 
+**[Repository](https://github.com/baktash81/Timelapse-Bot)**
+
 A Telegram bot that schedules captures of YouTube live streams and builds timelapse videos. Users set a time window and FPS; the bot grabs frames at an interval and assembles them into an MP4.
 
 ## Features
@@ -19,8 +21,8 @@ A Telegram bot that schedules captures of YouTube live streams and builds timela
 ## Install
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/javidshah.git
-cd javidshah
+git clone https://github.com/baktash81/Timelapse-Bot.git
+cd Timelapse-Bot
 pip install -r requirements.txt
 ```
 
@@ -82,7 +84,7 @@ Runs as a service, restarts on failure, and can start on boot.
    sudo nano /etc/systemd/system/timelapse_bot.service
    ```
 
-   Set `User=`, `WorkingDirectory=`, and `ExecStart=` if the project is not under `/root/javidshah`. Add the token:
+   Set `User=`, `WorkingDirectory=` (e.g. `/path/to/Timelapse-Bot`), and `ExecStart=` to match your install path. Add the token:
 
    ```ini
    Environment=BOT_TOKEN=your_bot_token_here
@@ -129,7 +131,7 @@ See the bot’s in-chat instructions for the “Get one-time link” flow.
 ## Project layout
 
 ```
-javidshah/
+Timelapse-Bot/
 ├── timelapse_bot.py      # Main bot
 ├── timelapse_bot.service # systemd unit (optional)
 ├── webapp_yt_login.html  # Login helper page (optional)
