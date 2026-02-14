@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Timelapse Bot – YouTube cookies",
+  "version": "1.3",
+  "description": "Send your YouTube cookies to the Timelapse Telegram bot (no copy-paste).",
+  "permissions": ["cookies"],
+  "host_permissions": [
+    "*://*.youtube.com/*",
+    "https://yt-login.baktashans.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["https://yt-login.baktashans.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_end"
+    }
+  ],
+  "background": {
+    "service_worker": "background.js"
+  }
+}

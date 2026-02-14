@@ -1,0 +1,28 @@
+# systemd unit for Timelapse Bot — copy to /etc/systemd/system/ and enable
+# Usage:
+#   sudo cp timelapse_bot.service /etc/systemd/system/
+#   sudo nano /etc/systemd/system/timelapse_bot.service   # set User= and paths
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable timelapse_bot
+#   sudo systemctl start timelapse_bot
+#   sudo systemctl status timelapse_bot
+#   journalctl -u timelapse_bot -f
+
+[Unit]
+Description=Timelapse Telegram Bot
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root/javidshah
+ExecStart=/usr/bin/python3 /root/javidshah/timelapse_bot.py
+Restart=on-failure
+RestartSec=30
+# So yt-dlp can find node for YouTube (adjust if node is elsewhere)
+Environment=PATH=/usr/local/bin:/usr/bin:/bin:/root/.nvm/versions/node/v20.20.0/bin
+# Optional: server-wide YouTube cookies
+# Environment=YT_COOKIES=/root/javidshah/cookies.txt
+
+[Install]
+WantedBy=multi-user.target

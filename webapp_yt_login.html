@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YouTube login – Timelapse Bot</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      margin: 0;
+      padding: 16px;
+      background: var(--tg-theme-bg-color, #1a1a2e);
+      color: var(--tg-theme-text-color, #eee);
+      min-height: 100vh;
+    }
+    h1 { font-size: 1.25rem; margin-top: 0; }
+    ol { padding-left: 1.25rem; line-height: 1.6; }
+    a { color: var(--tg-theme-link-color, #5eb3f6); }
+    textarea {
+      width: 100%;
+      min-height: 140px;
+      margin: 12px 0;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--tg-theme-hint-color, #555);
+      background: var(--tg-theme-secondary-bg-color, #16213e);
+      color: var(--tg-theme-text-color, #eee);
+      font-size: 12px;
+      font-family: ui-monospace, monospace;
+      resize: vertical;
+    }
+    button {
+      width: 100%;
+      padding: 14px;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      background: var(--tg-theme-button-color, #0f3460);
+      color: var(--tg-theme-button-text-color, #fff);
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .hint { font-size: 0.9rem; color: var(--tg-theme-hint-color, #888); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <h1>🔐 Connect your YouTube account</h1>
+  <p>So the bot can use your account to open streams that need login.</p>
+
+  <ol>
+    <li>On this device or another: open <a href="https://www.youtube.com" target="_blank" rel="noopener">youtube.com</a> and log in.</li>
+    <li>Export your cookies in <strong>Netscape .txt</strong> format (e.g. extension “Get cookies.txt” or “cookies.txt” in Chrome/Firefox).</li>
+    <li>Paste the whole file contents in the box below and tap <strong>Send to Bot</strong>.</li>
+  </ol>
+
+  <textarea id="cookies" placeholder="Paste your cookies.txt content here…"></textarea>
+  <p class="hint">The text should contain lines with youtube.com and look like a list of cookies.</p>
+  <button id="send" type="button">Send to Bot</button>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    document.getElementById('send').onclick = function () {
+      const text = (document.getElementById('cookies').value || '').trim();
+      if (!text) {
+        alert('Please paste your cookies first.');
+        return;
+      }
+      const btn = document.getElementById('send');
+      btn.disabled = true;
+      btn.textContent = 'Sending…';
+      try {
+        if (tg && tg.sendData) {
+          tg.sendData(text);
+        } else {
+          alert('This page must be opened from the Telegram bot.');
+        }
+      } catch (e) {
+        alert('Failed to send: ' + (e && e.message ? e.message : 'unknown'));
+        btn.disabled = false;
+        btn.textContent = 'Send to Bot';
+      }
+    };
+  </script>
+</body>
+</html>

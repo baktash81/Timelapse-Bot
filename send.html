@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Send YouTube cookies – Timelapse Bot</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      margin: 0;
+      padding: 24px;
+      background: #1a1a2e;
+      color: #eee;
+      min-height: 100vh;
+    }
+    h1 { font-size: 1.35rem; margin-top: 0; }
+    ol { line-height: 1.7; padding-left: 1.25rem; }
+    .btn {
+      display: inline-block;
+      margin: 16px 0;
+      padding: 14px 24px;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      background: #0f3460;
+      color: #fff;
+      cursor: pointer;
+    }
+    .btn:hover { background: #1a4a7a; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    #status { margin-top: 12px; min-height: 24px; }
+    .err { color: #f88; }
+    .ok { color: #8f8; }
+    a { color: #5eb3f6; }
+  </style>
+</head>
+<body>
+  <h1>Send YouTube cookies to Timelapse Bot</h1>
+  <p>This page works with the <b>Timelapse Bot – YouTube cookies</b> Chrome extension. No copy-paste.</p>
+  <ol>
+    <li>Install the extension once (see link below) if you haven’t.</li>
+    <li>Be logged in at <a href="https://www.youtube.com" target="_blank" rel="noopener">youtube.com</a> in this browser.</li>
+    <li>Click the button below to send your YouTube cookies to the bot.</li>
+  </ol>
+  <button type="button" class="btn" id="sendBtn">Send my YouTube cookies</button>
+  <div id="status"></div>
+  <p style="margin-top: 24px; font-size: 0.9rem; color: #888;">
+    <a href="./extension/install.html">Extension install instructions</a>
+  </p>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var token = params.get('token') || '';
+      var btn = document.getElementById('sendBtn');
+      var status = document.getElementById('status');
+
+      if (!token) {
+        status.innerHTML = '<span class="err">Missing token. Open the link from the Telegram bot (Get one-time link).</span>';
+        btn.disabled = true;
+        return;
+      }
+
+      btn.onclick = function () {
+        status.textContent = 'Asking extension to send cookies…';
+        status.className = '';
+        btn.disabled = true;
+        window.postMessage({ type: 'TIMELAPSE_BOT_SEND_COOKIES', token: token }, window.location.origin);
+        // Content script will receive this and tell background to POST; we'll get a response via another postMessage
+        setTimeout(function () {
+          if (status.textContent.indexOf('…') !== -1) {
+            status.innerHTML = '<span class="err">No response from extension. Is it installed and enabled? See <a href="./extension/install.html">install instructions</a>.</span>';
+            btn.disabled = false;
+          }
+        }, 5000);
+      };
+
+      window.addEventListener('message', function (ev) {
+        if (ev.origin !== window.location.origin) return;
+        if (ev.data && ev.data.type === 'TIMELAPSE_BOT_COOKIES_RESULT') {
+          if (ev.data.ok) {
+            status.innerHTML = '<span class="ok">Cookies sent. Return to Telegram and use /youtube_status to confirm.</span>';
+          } else {
+            var err = ev.data.error || 'Failed to send cookies.';
+            if (err.indexOf('Unexpected token') !== -1) {
+              err = 'Extension is outdated or the server returned an error page. Remove the extension, download the latest <a href="./extension/extension.zip">extension.zip</a>, unzip, then Load unpacked again in Chrome. Also ensure the bot is running.';
+            }
+            var extra = '';
+            if (err.indexOf('520') !== -1 || err.indexOf('error page') !== -1) {
+              extra = '<br><br><span class="ok"><strong>Your cookies were likely saved anyway.</strong> The server often saves them before the connection drops (520). Check in Telegram: send /youtube_status — if it says you\'re using your account, you\'re done. You can ignore the error above.</span>';
+            }
+            status.innerHTML = '<span class="err">' + err + '</span>' + extra;
+            btn.disabled = false;
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# User data & bot runtime — never commit (user IDs, cookies, capture state, logs, output)
+bot_cache/
+bot_cookies/
+bot_logs/
+bot_output/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+venv/
+.env
+.env.*
+!.env.example
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Optional local config (if you use one)
+cookies.txt
+config.local.*

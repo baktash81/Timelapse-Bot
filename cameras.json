@@ -1,0 +1,31 @@
+{
+    "start": "13:00",
+    "end": "16:30",
+    "interval": 60,
+    "timezone": "Europe/Berlin",
+    "fps": 10,
+    "cache_dir": "timelapse_cache",
+    "output_dir": "timelapse_output",
+    "cameras": [
+      {
+        "name": "MainStage",
+        "url": "https://www.youtube.com/watch?v=LIVE_ID_1"
+      },
+      {
+        "name": "NorthOverview",
+        "url": "https://www.youtube.com/watch?v=LIVE_ID_2"
+      },
+      {
+        "name": "EastEntrance",
+        "url": "https://www.youtube.com/watch?v=LIVE_ID_3"
+      },
+      {
+        "name": "WestSide",
+        "url": "https://www.youtube.com/watch?v=LIVE_ID_4"
+      },
+      {
+        "name": "AerialView",
+        "url": "https://www.youtube.com/watch?v=LIVE_ID_5"
+      }
+    ]
+  }
